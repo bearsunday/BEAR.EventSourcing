@@ -95,7 +95,10 @@ final class ExamplesTest extends TestCase
 
         // An embedded non-resource operation (a media query) is a leaf event:
         // intent and wall time inline, nested under the resource that ran it.
-        $this->assertStringContainsString('media_query name=inventory_reserve durationMs=0.42 [event]', $output);
+        $this->assertStringContainsString(
+            'media_query name=inventory_reserve params=[sku] durationMs=0.42 [event]',
+            $output,
+        );
     }
 
     public function testObserveExampleRunsTheLiveObservationPipeline(): void

@@ -14,12 +14,11 @@ use BEAR\EventSourcing\SemanticLogExtractor;
 use BEAR\EventSourcing\SemanticLogExtractorInterface;
 use DateTimeImmutable;
 use DomainException;
-use Koriym\SemanticLogger\CloseEntry;
-use Koriym\SemanticLogger\LogJson;
-use Koriym\SemanticLogger\OpenEntry;
+use Koriym\SemanticLogger\AbstractContext;
 use Koriym\SemanticLogger\SemanticLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use BEAR\EventSourcing\Tests\Fixture\RawResourceRequestContext;
 use BEAR\EventSourcing\Tests\Fixture\ResourceRequestContext;
 use BEAR\EventSourcing\Tests\Fixture\ResourceResponseContext;
 
@@ -80,30 +79,11 @@ final class EventsFromSemanticLogTest extends TestCase
     #[DataProvider('responseCodeProvider')]
     public function testClassifiesResponseCodes(mixed $code, int $expectedCount): void
     {
-        $semanticLog = new LogJson(
-            schemaUrl: 'https://example.com/semantic-log.schema.json',
-            records: [
-                new OpenEntry(
-                    id: 'resource_request_1',
-                    type: 'resource_request',
-                    schemaUrl: 'https://example.com/resource-request.schema.json',
-                    context: [
-                        'uri' => 'app://self/users',
-                        'method' => 'POST',
-                        'timestamp' => '2026-06-10T12:34:56.123456+00:00',
-                    ],
-                ),
-                new CloseEntry(
-                    id: 'resource_response_1',
-                    type: 'resource_response',
-                    schemaUrl: 'https://example.com/resource-response.schema.json',
-                    context: ['code' => $code, 'body' => ['id' => 1]],
-                    openId: 'resource_request_1',
-                ),
-            ],
-        );
+        $logger = new SemanticLogger();
+        $openId = $logger->open(new ResourceRequestContext('app://self/users', 'POST'));
+        $logger->close(new ResourceResponseContext($code, ['id' => 1]), $openId);
 
-        $events = (new SemanticLogExtractor())->extract($semanticLog);
+        $events = (new SemanticLogExtractor())->extract($logger->flush());
 
         $this->assertCount($expectedCount, $events);
     }
@@ -305,32 +285,17 @@ final class EventsFromSemanticLogTest extends TestCase
         // A log written before this field existed, or a hand-built resource_request context
         // that never set it, must not silently stop extracting: absent means replayable, the
         // same default ResourceRequestContext::$replayable carries.
-        $semanticLog = new LogJson(
-            schemaUrl: 'https://example.com/semantic-log.schema.json',
-            records: [
-                new OpenEntry(
-                    id: 'resource_request_1',
-                    type: 'resource_request',
-                    schemaUrl: 'https://example.com/resource-request.schema.json',
-                    context: [
-                        'uri' => 'app://self/users',
-                        'method' => 'POST',
-                        'params' => ['name' => 'Ada'],
-                        'timestamp' => '2026-06-10T12:34:56.123456+00:00',
-                        // deliberately no 'replayable' key
-                    ],
-                ),
-                new CloseEntry(
-                    id: 'resource_response_1',
-                    type: 'resource_response',
-                    schemaUrl: 'https://example.com/resource-response.schema.json',
-                    context: ['code' => 201],
-                    openId: 'resource_request_1',
-                ),
-            ],
-        );
+        $logger = new SemanticLogger();
+        $openId = $logger->open(new RawResourceRequestContext([
+            'uri' => 'app://self/users',
+            'method' => 'POST',
+            'params' => ['name' => 'Ada'],
+            'timestamp' => '2026-06-10T12:34:56.123456+00:00',
+            // deliberately no 'replayable' key
+        ]));
+        $logger->close(new ResourceResponseContext(201, null), $openId);
 
-        $events = (new SemanticLogExtractor())->extract($semanticLog);
+        $events = (new SemanticLogExtractor())->extract($logger->flush());
 
         $this->assertCount(1, $events);
         $this->assertTrue(iterator_to_array($events)[0]->replayable, 'absent means replayable');
@@ -340,32 +305,17 @@ final class EventsFromSemanticLogTest extends TestCase
     {
         // The schema says boolean. A hand-built context carrying "yes" or 1 is not minted as
         // a replayable fact: the same stance the extractor takes on an uninterpretable code.
-        $semanticLog = new LogJson(
-            schemaUrl: 'https://example.com/semantic-log.schema.json',
-            records: [
-                new OpenEntry(
-                    id: 'resource_request_1',
-                    type: 'resource_request',
-                    schemaUrl: 'https://example.com/resource-request.schema.json',
-                    context: [
-                        'uri' => 'app://self/users',
-                        'method' => 'POST',
-                        'params' => ['name' => 'Ada'],
-                        'timestamp' => '2026-06-10T12:34:56.123456+00:00',
-                        'replayable' => 'yes',
-                    ],
-                ),
-                new CloseEntry(
-                    id: 'resource_response_1',
-                    type: 'resource_response',
-                    schemaUrl: 'https://example.com/resource-response.schema.json',
-                    context: ['code' => 201],
-                    openId: 'resource_request_1',
-                ),
-            ],
-        );
+        $logger = new SemanticLogger();
+        $openId = $logger->open(new RawResourceRequestContext([
+            'uri' => 'app://self/users',
+            'method' => 'POST',
+            'params' => ['name' => 'Ada'],
+            'timestamp' => '2026-06-10T12:34:56.123456+00:00',
+            'replayable' => 'yes',
+        ]));
+        $logger->close(new ResourceResponseContext(201, null), $openId);
 
-        $events = (new SemanticLogExtractor())->extract($semanticLog);
+        $events = (new SemanticLogExtractor())->extract($logger->flush());
 
         $this->assertCount(1, $events, 'still an event: only its replay verdict is withheld');
         $this->assertFalse(iterator_to_array($events)[0]->replayable);
@@ -376,32 +326,17 @@ final class EventsFromSemanticLogTest extends TestCase
         // Absent means replayable, because an entry predating the field genuinely was. An
         // explicit null is a value the schema rejects, so it belongs with 'yes' and 1 rather
         // than with absence — a distinction `??` cannot make, since it coalesces null too.
-        $semanticLog = new LogJson(
-            schemaUrl: 'https://example.com/semantic-log.schema.json',
-            records: [
-                new OpenEntry(
-                    id: 'resource_request_1',
-                    type: 'resource_request',
-                    schemaUrl: 'https://example.com/resource-request.schema.json',
-                    context: [
-                        'uri' => 'app://self/users',
-                        'method' => 'POST',
-                        'params' => ['name' => 'Ada'],
-                        'timestamp' => '2026-06-10T12:34:56.123456+00:00',
-                        'replayable' => null,
-                    ],
-                ),
-                new CloseEntry(
-                    id: 'resource_response_1',
-                    type: 'resource_response',
-                    schemaUrl: 'https://example.com/resource-response.schema.json',
-                    context: ['code' => 201],
-                    openId: 'resource_request_1',
-                ),
-            ],
-        );
+        $logger = new SemanticLogger();
+        $openId = $logger->open(new RawResourceRequestContext([
+            'uri' => 'app://self/users',
+            'method' => 'POST',
+            'params' => ['name' => 'Ada'],
+            'timestamp' => '2026-06-10T12:34:56.123456+00:00',
+            'replayable' => null,
+        ]));
+        $logger->close(new ResourceResponseContext(201, null), $openId);
 
-        $events = (new SemanticLogExtractor())->extract($semanticLog);
+        $events = (new SemanticLogExtractor())->extract($logger->flush());
 
         $this->assertCount(1, $events);
         $this->assertFalse(iterator_to_array($events)[0]->replayable);
@@ -409,26 +344,27 @@ final class EventsFromSemanticLogTest extends TestCase
 
     public function testNonResourceOperationsAreIgnored(): void
     {
-        $semanticLog = new LogJson(
-            schemaUrl: 'https://example.com/semantic-log.schema.json',
-            records: [
-                new OpenEntry(
-                    id: 'operation_1',
-                    type: 'operation',
-                    schemaUrl: 'https://example.com/operation.schema.json',
-                    context: ['name' => 'not-a-resource-request'],
-                ),
-                new CloseEntry(
-                    id: 'operation_response_1',
-                    type: 'operation_response',
-                    schemaUrl: 'https://example.com/operation-response.schema.json',
-                    context: ['body' => ['ok' => true]],
-                    openId: 'operation_1',
-                ),
-            ],
-        );
+        $logger = new SemanticLogger();
+        $openId = $logger->open(new class ('not-a-resource-request') extends AbstractContext {
+            /** @psalm-suppress InvalidClassConstantType */
+            public const TYPE = 'operation';
 
-        $events = (new SemanticLogExtractor())->extract($semanticLog);
+            public function __construct(
+                public string $name,
+            ) {
+            }
+        });
+        $logger->close(new class (['ok' => true]) extends AbstractContext {
+            /** @psalm-suppress InvalidClassConstantType */
+            public const TYPE = 'operation_response';
+
+            public function __construct(
+                public mixed $body,
+            ) {
+            }
+        }, $openId);
+
+        $events = (new SemanticLogExtractor())->extract($logger->flush());
 
         $this->assertCount(0, $events);
     }
@@ -437,30 +373,24 @@ final class EventsFromSemanticLogTest extends TestCase
     {
         // An http_client entry carries method/uri/timestamp too; only the
         // resource_request type may become an event.
-        $semanticLog = new LogJson(
-            schemaUrl: 'https://example.com/semantic-log.schema.json',
-            records: [
-                new OpenEntry(
-                    id: 'http_client_1',
-                    type: 'http_client',
-                    schemaUrl: 'https://example.com/http-client.schema.json',
-                    context: [
-                        'method' => 'POST',
-                        'uri' => 'https://api.example.com/charges',
-                        'timestamp' => '2026-06-10T12:34:56.123456+00:00',
-                    ],
-                ),
-                new CloseEntry(
-                    id: 'http_client_response_1',
-                    type: 'http_client_response',
-                    schemaUrl: 'https://example.com/http-client-response.schema.json',
-                    context: ['code' => 201, 'body' => ['ok' => true]],
-                    openId: 'http_client_1',
-                ),
-            ],
-        );
+        $logger = new SemanticLogger();
+        $openId = $logger->open(new class extends AbstractContext {
+            /** @psalm-suppress InvalidClassConstantType */
+            public const TYPE = 'http_client';
 
-        $events = (new SemanticLogExtractor())->extract($semanticLog);
+            public string $method = 'POST';
+            public string $uri = 'https://api.example.com/charges';
+            public string $timestamp = '2026-06-10T12:34:56.123456+00:00';
+        });
+        $logger->close(new class extends AbstractContext {
+            /** @psalm-suppress InvalidClassConstantType */
+            public const TYPE = 'http_client_response';
+
+            public int $code = 201;
+            public mixed $body = ['ok' => true];
+        }, $openId);
+
+        $events = (new SemanticLogExtractor())->extract($logger->flush());
 
         $this->assertCount(0, $events);
     }

@@ -15,7 +15,7 @@ final class ResourceResponseContext extends AbstractContext
     public const SCHEMA_URL = 'https://bearsunday.github.io/schemas/semantic-logger/resource-response.json';
 
     public function __construct(
-        public int $code,
+        public mixed $code,
         public mixed $body,
     ) {
     }
