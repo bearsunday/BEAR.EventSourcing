@@ -189,7 +189,15 @@ foreach ($source as $event) {
 echo "\n[10] Schema validation against docs/schemas\n";
 $logFile = $tmp . '/semantic-log.json';
 file_put_contents($logFile, json_encode($log, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-(new SemanticLogValidator())->validate($logFile, $projectDir . '/docs/schemas');
+$result = (new SemanticLogValidator())->validate($logFile, $projectDir . '/docs/schemas');
+$problems = [...$result->violations, ...$result->diagnostics];
+foreach ($problems as $problem) {
+    echo "  {$problem}\n";
+}
+
+echo $problems === []
+    ? "  All contexts validate successfully!\n"
+    : sprintf("  Validation failed: %d violation(s), %d diagnostic(s)\n", count($result->violations), count($result->diagnostics));
 
 // Clean up the scratch directory. FileBodyStore owns each generation
 // subdirectory under bodies/ individually, not bodies/ itself, so tearing
@@ -213,3 +221,5 @@ foreach ($bodiesTree as $entry) {
 
 rmdir($tmp . '/bodies');
 rmdir($tmp);
+
+exit($problems === [] ? 0 : 1);

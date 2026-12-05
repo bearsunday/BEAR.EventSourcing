@@ -22,7 +22,7 @@
     },
     "require": {
         "php": "^8.2",
-        "koriym/semantic-logger": "^0.11.1",
+        "koriym/semantic-logger": "^1.0",
         "ray/di": "^2.19"
     },
     "conflict": {
