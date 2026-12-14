@@ -54,7 +54,7 @@ final class ResourceNodeFormatter implements NodeFormatterInterface
         return ($context['replayable'] ?? null) === false ? $line . ' [not replayable]' : $line;
     }
 
-    /** @param array<string, mixed> $context */
+    /** @param array<array-key, mixed> $context */
     private static function fragment(array $context): string
     {
         $links = $context['links'] ?? null;
@@ -68,7 +68,7 @@ final class ResourceNodeFormatter implements NodeFormatterInterface
         return $names === [] ? '' : '#link=' . implode(',', $names);
     }
 
-    /** @param array<string, mixed> $context */
+    /** @param array<array-key, mixed> $context */
     private static function stringValue(array $context, string $key): string
     {
         $value = $context[$key] ?? null;
@@ -76,7 +76,7 @@ final class ResourceNodeFormatter implements NodeFormatterInterface
         return is_string($value) ? $value : '';
     }
 
-    /** @param array<string, mixed> $context */
+    /** @param array<array-key, mixed> $context */
     private static function caller(array $context, bool $full): string
     {
         $caller = $context['caller'] ?? null;
@@ -105,7 +105,7 @@ final class ResourceNodeFormatter implements NodeFormatterInterface
         return " ← {$file}:{$line}{$in}";
     }
 
-    /** @param array<string, mixed> $context */
+    /** @param array<array-key, mixed> $context */
     private static function queryString(array $context, bool $full): string
     {
         $params = $context['params'] ?? $context['query'] ?? null;
