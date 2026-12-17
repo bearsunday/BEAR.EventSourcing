@@ -410,7 +410,7 @@ var/es/bodies/20260922-143059-482913-a1b2c3d4/000002.json
 ```text
 resource_request post 'app://self/orders?order_id=O-1000'
 ├── resource_request put 'app://self/inventory/SKU-1?sku=SKU-1&quantity=1'
-│   ├── media_query name=inventory_reserve durationMs=0.42 [event]
+│   ├── media_query name=inventory_reserve params=[sku] durationMs=0.42 [event]
 │   └── resource_response code=200 body_ref=file://var/es/bodies/000001.json
 └── resource_response code=201 body_ref=file://var/es/bodies/000002.json
 ```

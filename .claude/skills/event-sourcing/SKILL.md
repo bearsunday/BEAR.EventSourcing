@@ -64,7 +64,7 @@ Read the log as a tree — far fewer tokens than raw JSON, so prefer it for both
 ```text
 request="POST app://self/orders?order_id=O-1000"
 ├── request="PUT app://self/inventory/SKU-1?sku=SKU-1&quantity=1"
-│   ├── media_query name=inventory_reserve durationMs=0.42 [event]
+│   ├── media_query name=inventory_reserve params=[sku] durationMs=0.42 [event]
 │   └── code=200 body_ref=file://var/es/bodies/000001.json
 └── code=201 body_ref=file://var/es/bodies/000002.json
 ```

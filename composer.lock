@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1e741d31986db47d2a59635d2d845642",
+    "content-hash": "33988748474571a1f2cd3d2b34ac1a25",
     "packages": [
         {
             "name": "justinrainbow/json-schema",
@@ -138,16 +138,16 @@
         },
         {
             "name": "koriym/semantic-logger",
-            "version": "0.11.1",
+            "version": "0.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/koriym/Koriym.SemanticLogger.git",
-                "reference": "6a373ac93dbdf53b7da7f5cea644246d71f1c39d"
+                "reference": "fd7c190dbb86d85c166ca325b4f143452df75cd5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/koriym/Koriym.SemanticLogger/zipball/6a373ac93dbdf53b7da7f5cea644246d71f1c39d",
-                "reference": "6a373ac93dbdf53b7da7f5cea644246d71f1c39d",
+                "url": "https://api.github.com/repos/koriym/Koriym.SemanticLogger/zipball/fd7c190dbb86d85c166ca325b4f143452df75cd5",
+                "reference": "fd7c190dbb86d85c166ca325b4f143452df75cd5",
                 "shasum": ""
             },
             "require": {
@@ -188,10 +188,10 @@
             "description": "Type-safe structured logging with schema validation and meaningful context",
             "support": {
                 "issues": "https://github.com/koriym/Koriym.SemanticLogger/issues",
-                "source": "https://github.com/koriym/Koriym.SemanticLogger/tree/0.11.1"
+                "source": "https://github.com/koriym/Koriym.SemanticLogger/tree/0.12.0"
             },
-            "time": "2026-11-11T01:59:04+00:00",
-            "published-time": "2026-11-11T02:04:09+00:00"
+            "time": "2026-12-14T15:14:16+00:00",
+            "published-time": "2026-12-14T15:15:31+00:00"
         },
         {
             "name": "marc-mabe/php-enum",
@@ -1430,32 +1430,31 @@
         },
         {
             "name": "bear/query-repository",
-            "version": "1.21.0",
+            "version": "1.22.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bearsunday/BEAR.QueryRepository.git",
-                "reference": "3ff1695f50b5fef51568540af97853327c04a771"
+                "reference": "b86febedb75bf1c91347c2babfa2a2a04ca59fb5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bearsunday/BEAR.QueryRepository/zipball/3ff1695f50b5fef51568540af97853327c04a771",
-                "reference": "3ff1695f50b5fef51568540af97853327c04a771",
+                "url": "https://api.github.com/repos/bearsunday/BEAR.QueryRepository/zipball/b86febedb75bf1c91347c2babfa2a2a04ca59fb5",
+                "reference": "b86febedb75bf1c91347c2babfa2a2a04ca59fb5",
                 "shasum": ""
             },
             "require": {
                 "bear/resource": "^1.36",
                 "bear/sunday": "^1.10",
                 "ext-zlib": "*",
-                "koriym/semantic-logger": "^0.11.1",
-                "php": "^8.2",
+                "koriym/semantic-logger": "^0.12",
+                "php": "^8.3",
                 "psr/cache": "^1.0 || ^2.0 || ^3.0",
                 "psr/log": "^2.0 || ^3.0",
                 "ray/aop": "^2.19.1",
                 "ray/di": "^2.25",
                 "ray/input-query": "^1.1",
                 "ray/psr-cache-module": "^1.6",
-                "symfony/cache": "^6.4.12 || ^7.3 || ^8.0",
-                "symfony/polyfill-php83": "^v1.32.0"
+                "symfony/cache": "^6.4.12 || ^7.3 || ^8.0"
             },
             "conflict": {
                 "ray/compiler": "<1.17"
@@ -1515,10 +1514,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bearsunday/BEAR.QueryRepository/issues",
-                "source": "https://github.com/bearsunday/BEAR.QueryRepository/tree/1.21.0"
+                "source": "https://github.com/bearsunday/BEAR.QueryRepository/tree/1.22.0"
             },
-            "time": "2026-12-14T05:50:52+00:00",
-            "published-time": "2026-12-17T10:10:23+00:00"
+            "time": "2026-12-17T10:01:08+00:00",
+            "published-time": "2026-12-17T10:14:33+00:00"
         },
         {
             "name": "bear/resource",
