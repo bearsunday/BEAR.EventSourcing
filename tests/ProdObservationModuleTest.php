@@ -13,7 +13,7 @@ use BEAR\EventSourcing\Tests\Fixture\AppInvoker;
 use BEAR\EventSourcing\Tests\Fixture\AppLinker;
 use BEAR\EventSourcing\Tests\Fixture\SpyEventStore;
 use BEAR\EventSourcing\Tests\Fixture\UnserializableEventStore;
-use BEAR\QueryRepository\Log\LogSinkInterface;
+use BEAR\QueryRepository\Log\LogFlush;
 use BEAR\RepositoryModule\Annotation\CacheLog;
 use BEAR\Resource\InvokerInterface;
 use BEAR\Resource\LinkerInterface;
@@ -67,14 +67,14 @@ final class ProdObservationModuleTest extends TestCase
         $this->assertSame(0, $store->appends);
     }
 
-    public function testTheLogSinkSerializesBesideAStoreThatCannot(): void
+    public function testLogFlushSerializesBesideAStoreThatCannot(): void
     {
         $injector = $this->prodContext(UnserializableEventStore::class);
         $injector->getInstance(EventStoreInterface::class);
 
-        $sink = unserialize(serialize($injector->getInstance(LogSinkInterface::class)));
+        $logFlush = unserialize(serialize($injector->getInstance(LogFlush::class)));
 
-        $this->assertInstanceOf(LogSinkInterface::class, $sink);
+        $this->assertInstanceOf(LogFlush::class, $logFlush);
     }
 
     public function testTheRecordingWrapsTheInvokerAndTheLinkerTheChainBinds(): void
@@ -120,13 +120,13 @@ final class ProdObservationModuleTest extends TestCase
         return new Injector($context);
     }
 
-    /** What ProdQueryRepositoryLogModule's sink does when the process ends */
+    /** What ProdQueryRepositoryLogModule's LogFlush does when the process ends */
     private function flush(Injector $injector): void
     {
-        $sink = $injector->getInstance(LogSinkInterface::class);
-        $this->assertInstanceOf(LogSinkInterface::class, $sink);
+        $logFlush = $injector->getInstance(LogFlush::class);
+        $this->assertInstanceOf(LogFlush::class, $logFlush);
         $logger = $injector->getInstance(SemanticLoggerInterface::class, CacheLog::class);
         $this->assertInstanceOf(SemanticLoggerInterface::class, $logger);
-        $sink->flush($logger);
+        $logFlush->flush($logger);
     }
 }
