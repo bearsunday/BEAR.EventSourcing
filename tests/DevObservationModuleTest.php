@@ -14,7 +14,7 @@ use BEAR\EventSourcing\Tests\Fixture\AppInvoker;
 use BEAR\EventSourcing\Tests\Fixture\AppLinker;
 use BEAR\EventSourcing\Tests\Fixture\CountingInterceptor;
 use BEAR\EventSourcing\Tests\Fixture\DevContextChainModule;
-use BEAR\QueryRepository\Log\LogSinkInterface;
+use BEAR\QueryRepository\Log\LogFlush;
 use BEAR\RepositoryModule\Annotation\CacheLog;
 use BEAR\Resource\InvokerInterface;
 use BEAR\Resource\LinkerInterface;
@@ -184,17 +184,17 @@ final class DevObservationModuleTest extends TestCase
     /**
      * @param (callable(ResourceInterface): mixed)|null $request the request to make, a GET of the greeting by default
      *
-     * @return array<string, mixed> the first root of the tree the sink wrote
+     * @return array<string, mixed> the first root of the tree the flush wrote
      */
     private function requestOnce(Injector $injector, callable|null $request = null): array
     {
         $resource = $injector->getInstance(ResourceInterface::class);
         $request === null ? $resource->get->uri('app://self/greeting')(['name' => 'koriym']) : $request($resource);
-        $sink = $injector->getInstance(LogSinkInterface::class);
-        $this->assertInstanceOf(LogSinkInterface::class, $sink);
+        $logFlush = $injector->getInstance(LogFlush::class);
+        $this->assertInstanceOf(LogFlush::class, $logFlush);
         $logger = $injector->getInstance(SemanticLoggerInterface::class, CacheLog::class);
         $this->assertInstanceOf(SemanticLoggerInterface::class, $logger);
-        $sink->flush($logger);
+        $logFlush->flush($logger);
 
         $latest = (string) file_get_contents($this->logDir . '/events/latest.json');
         /** @var array{log: list<array<string, mixed>>} $tree */
